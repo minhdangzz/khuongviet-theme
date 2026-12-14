@@ -1,7 +1,7 @@
 <?php
 /**
  * Tự cập nhật theme từ GitHub (không cần plugin).
- * Đọc file update.json trên nhánh main; nếu version mới hơn bản đang cài,
+ * Đọc file update.json đính kèm bản phát hành mới nhất trên GitHub; nếu version mới hơn bản đang cài,
  * WordPress sẽ hiện nút "Update" trong Bảng tin → Cập nhật.
  *
  * @package khuongviet
@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'KV_UPDATE_JSON', 'https://raw.githubusercontent.com/minhdangzz/khuongviet-theme/main/update.json' );
+define( 'KV_UPDATE_JSON', 'https://github.com/minhdangzz/khuongviet-theme/releases/latest/download/update.json' );
 
 /** Lấy thông tin bản mới (lưu tạm 6 giờ, lỗi mạng thì thử lại sau 1 giờ). */
 function kv_update_info() {
