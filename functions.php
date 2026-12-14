@@ -4,7 +4,7 @@
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-define( 'KV_VER', '1.0.0' );
+define( 'KV_VER', wp_get_theme( get_template() )->get( 'Version' ) );
 define( 'KV_DIR', get_template_directory() );
 define( 'KV_URI', get_template_directory_uri() );
 
