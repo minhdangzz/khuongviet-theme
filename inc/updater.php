@@ -11,7 +11,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'KV_UPDATE_JSON', 'https://github.com/minhdangzz/khuongviet-theme/releases/latest/download/update.json' );
+/** Nơi đọc thông tin bản mới: GitHub trước, jsDelivr dự phòng khi hosting không vào được GitHub. */
+function kv_update_sources() {
+	return array(
+		'https://github.com/minhdangzz/khuongviet-theme/releases/latest/download/update.json',
+		'https://raw.githubusercontent.com/minhdangzz/khuongviet-theme/main/update.json',
+		'https://cdn.jsdelivr.net/gh/minhdangzz/khuongviet-theme@latest/update.json',
+	);
+}
 
 /** Lấy thông tin bản mới (lưu tạm 6 giờ, lỗi mạng thì thử lại sau 1 giờ). */
 function kv_update_info() {
@@ -19,17 +26,60 @@ function kv_update_info() {
 	if ( false !== $info ) {
 		return $info;
 	}
-	$info = array();
-	$res  = wp_remote_get( KV_UPDATE_JSON, array( 'timeout' => 10 ) );
-	if ( ! is_wp_error( $res ) && 200 === (int) wp_remote_retrieve_response_code( $res ) ) {
-		$data = json_decode( wp_remote_retrieve_body( $res ), true );
-		if ( is_array( $data ) && ! empty( $data['version'] ) && ! empty( $data['package'] ) ) {
-			$info = $data;
+	$info   = array();
+	$errors = array();
+	foreach ( kv_update_sources() as $url ) {
+		$res = wp_remote_get( $url, array( 'timeout' => 15 ) );
+		if ( is_wp_error( $res ) ) {
+			$errors[] = wp_parse_url( $url, PHP_URL_HOST ) . ': ' . $res->get_error_message();
+			continue;
 		}
+		$code = (int) wp_remote_retrieve_response_code( $res );
+		$data = json_decode( wp_remote_retrieve_body( $res ), true );
+		if ( 200 === $code && is_array( $data ) && ! empty( $data['version'] ) && ! empty( $data['package'] ) ) {
+			$info = $data;
+			break;
+		}
+		$errors[] = wp_parse_url( $url, PHP_URL_HOST ) . ': HTTP ' . $code;
 	}
+	update_option(
+		'kv_update_status',
+		array(
+			'time'   => time(),
+			'remote' => isset( $info['version'] ) ? $info['version'] : '',
+			'errors' => $errors,
+		),
+		false
+	);
 	set_site_transient( 'kv_update_info', $info, empty( $info ) ? HOUR_IN_SECONDS : 6 * HOUR_IN_SECONDS );
 	return $info;
 }
+
+/** Dòng trạng thái trong trang Cập nhật và Giao diện, để biết theme có hỏi được GitHub không. */
+function kv_update_notice() {
+	if ( ! current_user_can( 'update_themes' ) || ! function_exists( 'get_current_screen' ) ) {
+		return;
+	}
+	$screen = get_current_screen();
+	if ( ! $screen || ! in_array( $screen->id, array( 'update-core', 'themes' ), true ) ) {
+		return;
+	}
+	$current = wp_get_theme( get_template() )->get( 'Version' );
+	$st      = get_option( 'kv_update_status' );
+	if ( empty( $st['time'] ) ) {
+		$msg = 'chưa kiểm tra lần nào – bấm "Check again" trong Bảng tin → Cập nhật.';
+	} elseif ( '' !== $st['remote'] ) {
+		$msg = 'bản mới nhất trên GitHub: ' . $st['remote'] . ' (kiểm tra lúc ' . wp_date( 'H:i d/m/Y', $st['time'] ) . ').';
+	} else {
+		$msg = 'KHÔNG đọc được thông tin từ GitHub (lúc ' . wp_date( 'H:i d/m/Y', $st['time'] ) . '): ' . implode( ' | ', (array) $st['errors'] );
+	}
+	printf(
+		'<div class="notice notice-info"><p><strong>%s</strong> %s</p></div>',
+		esc_html( 'Khuông Việt Sen Vàng ' . $current . ':' ),
+		esc_html( $msg )
+	);
+}
+add_action( 'admin_notices', 'kv_update_notice' );
 
 function kv_check_theme_update( $transient ) {
 	if ( ! is_object( $transient ) || empty( $transient->checked ) ) {
