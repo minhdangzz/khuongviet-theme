@@ -1,6 +1,6 @@
 /* Kiểu chữ trong trình soạn thảo khối, khớp với trang bài viết */
-body{font-family:"Noto Serif",Georgia,serif;font-size:18px;line-height:1.8;color:#24160f}
-h1,h2,h3,h4{font-family:"Noto Serif",Georgia,serif;line-height:1.25}
+body{font-family:"Inter",system-ui,sans-serif;font-size:18px;line-height:1.75;color:#24160f}
+h1,h2,h3,h4{font-family:"Merriweather",Georgia,serif;line-height:1.25}
 h2{color:#6b1f14}
 a{color:#a8432a}
 blockquote{background:#fbf3e4;border-left:4px solid #e39b1b;padding:18px 22px;font-style:italic}
