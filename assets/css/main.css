@@ -330,3 +330,12 @@ a.page-numbers:hover{border-color:var(--saffron);color:var(--maroon)}
   .entry{font-size:17px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* Nội dung bài nhập từ nơi khác: không cho ảnh, khung chú thích, bảng, video tràn khỏi cột */
+.main-side>*{min-width:0}
+.entry{overflow-wrap:break-word}
+.entry figure,.entry .wp-caption,.entry [style*="width"]{max-width:100%!important;height:auto}
+.entry img,.entry video{max-width:100%!important;height:auto!important}
+.entry figcaption img{margin-top:12px}
+.entry iframe{width:100%;height:auto;aspect-ratio:16/9;border:0}
+.entry pre{white-space:pre-wrap}
