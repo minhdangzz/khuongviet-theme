@@ -29,7 +29,7 @@ function kv_update_info() {
 	$info   = array();
 	$errors = array();
 	foreach ( kv_update_sources() as $url ) {
-		$res = wp_remote_get( $url, array( 'timeout' => 15 ) );
+		$res = wp_remote_get( $url, array( 'timeout' => 8 ) );
 		if ( is_wp_error( $res ) ) {
 			$errors[] = wp_parse_url( $url, PHP_URL_HOST ) . ': ' . $res->get_error_message();
 			continue;
@@ -81,14 +81,18 @@ function kv_update_notice() {
 }
 add_action( 'admin_notices', 'kv_update_notice' );
 
-function kv_check_theme_update( $transient ) {
-	if ( ! is_object( $transient ) || empty( $transient->checked ) ) {
-		return $transient;
-	}
+/** Gắn bản mới (nếu có) vào danh sách cập nhật theme của WordPress. */
+function kv_apply_theme_update( $transient ) {
 	$slug = get_template();
 	$info = kv_update_info();
 	if ( empty( $info ) ) {
 		return $transient;
+	}
+	if ( ! isset( $transient->response ) || ! is_array( $transient->response ) ) {
+		$transient->response = array();
+	}
+	if ( ! isset( $transient->no_update ) || ! is_array( $transient->no_update ) ) {
+		$transient->no_update = array();
 	}
 	$current = wp_get_theme( $slug )->get( 'Version' );
 	$item    = array(
@@ -99,21 +103,46 @@ function kv_check_theme_update( $transient ) {
 	);
 	if ( version_compare( $info['version'], $current, '>' ) ) {
 		$transient->response[ $slug ] = $item;
+		unset( $transient->no_update[ $slug ] );
 	} else {
 		unset( $transient->response[ $slug ] );
 		$transient->no_update[ $slug ] = $item;
 	}
 	return $transient;
 }
-add_filter( 'pre_set_site_transient_update_themes', 'kv_check_theme_update' );
 
-/** Bấm "Kiểm tra lại" trong trang Cập nhật thì bỏ bộ nhớ tạm để hỏi GitHub ngay. */
+/** Khi WordPress lưu kết quả kiểm tra cập nhật. */
+function kv_filter_saved_updates( $transient ) {
+	return is_object( $transient ) ? kv_apply_theme_update( $transient ) : $transient;
+}
+add_filter( 'pre_set_site_transient_update_themes', 'kv_filter_saved_updates' );
+
+/**
+ * Khi WordPress đọc danh sách cập nhật. Chạy cả khi hosting tắt bước kiểm tra
+ * cập nhật mặc định, hoặc tự thay danh sách bằng dữ liệu của họ.
+ */
+function kv_filter_read_updates( $transient ) {
+	if ( ! is_object( $transient ) ) {
+		$transient = new stdClass();
+	}
+	return kv_apply_theme_update( $transient );
+}
+add_filter( 'site_transient_update_themes', 'kv_filter_read_updates', 99 );
+
+function kv_filter_preread_updates( $pre ) {
+	return is_object( $pre ) ? kv_apply_theme_update( $pre ) : $pre;
+}
+add_filter( 'pre_site_transient_update_themes', 'kv_filter_preread_updates', 999 );
+
+/** Mở trang Cập nhật: bấm "Check again" thì hỏi lại GitHub ngay; lần đầu cũng hỏi luôn. */
 function kv_force_update_check() {
 	if ( isset( $_GET['force-check'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
 		delete_site_transient( 'kv_update_info' );
 	}
+	kv_update_info();
 }
 add_action( 'load-update-core.php', 'kv_force_update_check', 1 );
+add_action( 'load-themes.php', 'kv_update_info', 1 );
 
 /** Sau khi cập nhật xong thì xóa bộ nhớ tạm. */
 function kv_clear_update_cache() {
