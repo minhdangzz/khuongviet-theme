@@ -49,7 +49,7 @@ add_action( 'after_setup_theme', function () {
 
 /* ---------- Font chữ (có đủ dấu tiếng Việt) ---------- */
 function kv_fonts_url() {
-	return 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:ital,wght@0,400;0,700;0,900;1,400&display=swap&subset=vietnamese';
+	return 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@400;700&display=swap&subset=vietnamese';
 }
 
 /* ---------- CSS & JS ---------- */
