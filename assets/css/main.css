@@ -377,3 +377,12 @@ body{background:var(--paper)}
   .nav .wrap{justify-content:space-between}
   .nav .mobile-title{display:block;color:#fff;font-family:var(--serif);font-weight:700}
 }
+
+/* Một màu nền duy nhất bên dưới thanh menu (cùng màu khối đầu trang chủ) */
+.tags,.band-tint,.band-dark,.page-head{background:var(--paper)}
+.band-dark{color:var(--ink);background-image:none}
+.band-dark h2,.band-dark h3{color:var(--ink)}
+.band-dark .meta{color:var(--muted)}
+.band-dark .cat,.band-dark .sec-head a.more{color:var(--rust)}
+.band-dark .sec-head{border-color:var(--line)}
+.band{border-top:1px solid var(--line)}
