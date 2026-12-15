@@ -174,17 +174,54 @@ function kv_breadcrumbs() {
 	echo $out; // phpcs:ignore -- đã escape từng phần
 }
 
-/** Menu dự phòng khi chưa tạo menu: liệt kê các chuyên mục chính */
-function kv_fallback_menu() {
-	$slugs = array( 'nghien-cuu-trao-doi', 'thien-su-danh-lam', 'chuyen-de', 'giao-duc', 'hoc-vien-phat-giao', 'tin-tuc', 'thong-bao', 'tu-van', 'media' );
-	echo '<ul class="menu"><li class="menu-item menu-item-home' . ( is_front_page() ? ' current-menu-item' : '' ) . '"><a href="' . esc_url( home_url( '/' ) ) . '">' . esc_html__( 'Trang chủ', 'khuongviet' ) . '</a></li>';
-	$shown = 0;
+/**
+ * Các mục của menu chính: tên hiện trên menu => các slug chuyên mục (dùng slug đầu tiên có trên trang).
+ * Nếu chưa có chuyên mục nào, theme tự tạo chuyên mục mới theo tên và slug đầu tiên.
+ */
+function kv_menu_items() {
+	return array(
+		'Nghiên cứu trao đổi' => array( 'nghien-cuu-trao-doi' ),
+		'Thiền sư danh lam'   => array( 'thien-su-danh-lam' ),
+		'Phật học đời sống'   => array( 'phat-hoc-doi-song' ),
+		'Văn hóa nghệ thuật'  => array( 'van-hoa-nghe-thuat', 'van-hoa' ),
+		'Thuốc nam vườn nhà'  => array( 'thuoc-nam-vuon-nha' ),
+		'Tin tức'             => array( 'tin-tuc' ),
+		'Đào tạo'             => array( 'dao-tao', 'giao-duc' ),
+		'Tư vấn'              => array( 'tu-van' ),
+	);
+}
+
+/** Chuyên mục ứng với một mục menu */
+function kv_menu_cat( $slugs ) {
 	foreach ( $slugs as $s ) {
 		$c = get_category_by_slug( $s );
+		if ( $c ) { return $c; }
+	}
+	return null;
+}
+
+/** Tạo các chuyên mục còn thiếu cho menu (chạy một lần trong trang quản trị) */
+function kv_ensure_menu_cats() {
+	if ( get_option( 'kv_menu_cats' ) === 'v1' || ! current_user_can( 'manage_categories' ) ) { return; }
+	foreach ( kv_menu_items() as $label => $slugs ) {
+		if ( ! kv_menu_cat( $slugs ) ) {
+			wp_insert_term( $label, 'category', array( 'slug' => $slugs[0] ) );
+		}
+	}
+	update_option( 'kv_menu_cats', 'v1' );
+}
+add_action( 'admin_init', 'kv_ensure_menu_cats' );
+
+/** Menu dự phòng khi chưa tạo menu riêng trong Giao diện → Menu */
+function kv_fallback_menu() {
+	echo '<ul class="menu"><li class="menu-item menu-item-home' . ( is_front_page() ? ' current-menu-item' : '' ) . '"><a href="' . esc_url( home_url( '/' ) ) . '">' . esc_html__( 'Trang chủ', 'khuongviet' ) . '</a></li>';
+	$shown = 0;
+	foreach ( kv_menu_items() as $label => $slugs ) {
+		$c = kv_menu_cat( $slugs );
 		if ( ! $c ) { continue; }
 		$shown++;
 		$cur = is_category( $c->term_id ) ? ' current-menu-item' : '';
-		echo '<li class="menu-item' . $cur . '"><a href="' . esc_url( get_category_link( $c ) ) . '">' . esc_html( $c->name ) . '</a></li>';
+		echo '<li class="menu-item' . $cur . '"><a href="' . esc_url( get_category_link( $c ) ) . '">' . esc_html( $label ) . '</a></li>';
 	}
 	if ( ! $shown ) {
 		foreach ( get_categories( array( 'parent' => 0, 'number' => 9, 'orderby' => 'count', 'order' => 'DESC', 'hide_empty' => true ) ) as $c ) {

@@ -365,3 +365,15 @@ body{background:var(--paper)}
 .entry [style*="font-family"],.entry font{font-family:inherit!important}
 .entry figcaption,.entry .wp-caption-text,.entry .wp-element-caption,.article .lead-img figcaption,.entry blockquote{font-style:normal}
 .notice li a{font-family:var(--serif);font-size:15px;line-height:1.5}
+
+/* Menu chính: chữ in hoa, gọn trên một dòng */
+@media (min-width:1200px){
+  .nav .menu{justify-content:space-between}
+  .nav .menu>li>a{text-transform:uppercase;letter-spacing:.01em;font-size:13px;padding:0 clamp(6px,.5vw,9px)}
+}
+@media (max-width:1199px){
+  .nav .menu{display:none}
+  .burger{display:block}
+  .nav .wrap{justify-content:space-between}
+  .nav .mobile-title{display:block;color:#fff;font-family:var(--serif);font-weight:700}
+}
