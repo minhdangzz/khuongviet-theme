@@ -43,6 +43,15 @@
     });
   }
 
+  // Sao chép mã DOI (không mở trang khác)
+  d.querySelectorAll('.doi-copy').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var t = b.getAttribute('data-copy');
+      var done = function () { b.textContent = 'Đã sao chép'; setTimeout(function () { b.textContent = 'Sao chép'; }, 2000); };
+      if (navigator.clipboard) navigator.clipboard.writeText(t).then(done, function () {});
+    });
+  });
+
   // Bảng trong nội dung bài: bọc cuộn ngang trên điện thoại
   d.querySelectorAll('.entry > table').forEach(function (t) {
     var w = d.createElement('div'); w.className = 'table-wrap';

@@ -396,7 +396,9 @@ body{background:var(--paper)}
 .paper-authors .au span{display:block;color:var(--muted);font-size:15px;line-height:1.5;margin-top:2px}
 .paper-authors .au em{display:block;font-style:normal;font-size:13px;color:var(--rust);font-weight:600;margin-top:2px}
 .paper-doi{font-size:15px;margin:0 0 20px;overflow-wrap:anywhere}
-.paper-doi a{color:var(--rust);text-decoration:underline;text-underline-offset:3px}
+.paper-doi .doi-text{color:var(--ink);user-select:all}
+.doi-copy{margin-left:6px;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:2px 12px;font:600 13px var(--sans);color:var(--rust);cursor:pointer;vertical-align:1px}
+.doi-copy:hover{border-color:var(--saffron)}
 .paper-kw{margin-bottom:24px;font-size:15px}
 .paper-kw>div{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .paper-kw a{padding:5px 13px;border:1px solid var(--line);border-radius:999px;background:var(--paper);font-size:14px;color:var(--ink)}

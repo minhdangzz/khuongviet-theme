@@ -130,7 +130,7 @@ function kv_research_block() {
 
 	if ( $r['doi'] ) {
 		$u = 'https://doi.org/' . $r['doi'];
-		echo '<p class="paper-doi"><b>DOI:</b> <a href="' . esc_url( $u ) . '" target="_blank" rel="noopener">' . esc_html( $u ) . '</a></p>';
+		echo '<p class="paper-doi"><b>DOI:</b> <span class="doi-text">' . esc_html( $u ) . '</span> <button type="button" class="doi-copy" data-copy="' . esc_attr( $u ) . '">' . esc_html__( 'Sao chép', 'khuongviet' ) . '</button></p>';
 	}
 
 	if ( $tags ) {
