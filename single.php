@@ -3,7 +3,8 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 get_header();
 while ( have_posts() ) :
 	the_post();
-	$kv_cat = kv_primary_cat();
+	$kv_cat      = kv_primary_cat();
+	$kv_research = kv_is_research();
 	?>
 	<div class="wrap article">
 		<div class="main-side">
@@ -14,18 +15,25 @@ while ( have_posts() ) :
 					<h1><?php the_title(); ?></h1>
 					<div class="meta">
 						<?php echo kv_date(); // phpcs:ignore ?>
-						<span class="dot"><?php the_author(); ?></span>
-						<span class="dot"><?php echo esc_html( sprintf( __( '%d phút đọc', 'khuongviet' ), kv_read_time() ) ); ?></span>
+						<?php if ( $kv_research ) : ?>
+							<?php $kv_au = wp_list_pluck( kv_research()['authors'], 'name' ); ?>
+							<?php if ( $kv_au ) : ?><span class="dot"><?php echo esc_html( implode( ', ', $kv_au ) ); ?></span><?php endif; ?>
+						<?php else : ?>
+							<span class="dot"><?php the_author(); ?></span>
+							<span class="dot"><?php echo esc_html( sprintf( __( '%d phút đọc', 'khuongviet' ), kv_read_time() ) ); ?></span>
+						<?php endif; ?>
 					</div>
 				</div>
 
-				<?php if ( has_excerpt() ) : ?>
+				<?php if ( $kv_research ) { kv_research_block(); } ?>
+
+				<?php if ( has_excerpt() && ! $kv_research ) : ?>
 					<p class="entry" style="font-weight:600;color:var(--maroon)"><?php echo esc_html( get_the_excerpt() ); ?></p>
 				<?php endif; ?>
 
 				<?php
 				// Ảnh đại diện: chỉ hiện nếu nội dung chưa có ảnh đó ở đầu bài
-				if ( has_post_thumbnail() && false === strpos( get_the_content(), wp_get_attachment_url( get_post_thumbnail_id() ) ) ) :
+				if ( ! $kv_research && has_post_thumbnail() && false === strpos( get_the_content(), wp_get_attachment_url( get_post_thumbnail_id() ) ) ) :
 					?>
 					<figure class="lead-img">
 						<?php the_post_thumbnail( 'large' ); ?>
@@ -47,7 +55,7 @@ while ( have_posts() ) :
 					<button type="button" id="kv-copy"><span><?php esc_html_e( 'Sao chép liên kết', 'khuongviet' ); ?></span></button>
 				</div>
 
-				<?php the_tags( '<div class="post-tags">', '', '</div>' ); ?>
+				<?php if ( ! $kv_research ) { the_tags( '<div class="post-tags">', '', '</div>' ); } ?>
 
 				<?php
 				// Bài liên quan cùng chuyên mục

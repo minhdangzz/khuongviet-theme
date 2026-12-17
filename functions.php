@@ -11,6 +11,7 @@ define( 'KV_URI', get_template_directory_uri() );
 require KV_DIR . '/inc/template-tags.php';
 require KV_DIR . '/inc/customizer.php';
 require KV_DIR . '/inc/updater.php';
+require KV_DIR . '/inc/research.php';
 
 /* ---------- Thiết lập theme ---------- */
 add_action( 'after_setup_theme', function () {

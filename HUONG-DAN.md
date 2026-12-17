@@ -74,3 +74,16 @@ Vào **Giao diện → Widget** để thêm banner, video, fanpage… vào 2 vù
 - Bảng màu: nâu y `#6b1f14`, nâu đậm `#3f120b`, đỏ gạch của logo `#a8432a`, vàng nghệ `#e39b1b`, hồng sen `#c9566a`, nền vàng nhạt `#fbf3e4`. Muốn đổi màu, sửa các biến ở đầu file `assets/css/main.css`.
 - Theme tương thích trình soạn thảo khối (Gutenberg). Trình soạn thảo hiển thị cùng kiểu chữ với trang bài viết.
 - Ảnh tự cắt theo 3 cỡ: `kv-hero` 1200×750, `kv-card` 640×427, `kv-thumb` 300×200. Khi cài lên site đã có sẵn ảnh, hãy chạy plugin **Regenerate Thumbnails** một lần để các ảnh cũ cũng được cắt đúng cỡ.
+
+## Đăng bài nghiên cứu có file PDF
+
+1. Viết bài mới, tick chuyên mục **Nghiên cứu - Trao đổi**.
+2. Kéo xuống khung **Thông tin bài nghiên cứu** bên dưới ô soạn bài:
+   - **Tác giả:** mỗi người một dòng, viết `Họ tên | Đơn vị công tác`.
+   - **DOI:** nếu có.
+   - **Tóm tắt:** dán đoạn tóm tắt.
+   - **File PDF:** bấm **Chọn / tải lên PDF**, chọn file, bấm **Dùng file này**.
+3. **Từ khóa:** gõ vào ô **Thẻ** ở cột phải, mỗi từ khóa cách nhau dấu phẩy.
+4. Nội dung chính trong ô soạn bài có thể để trống hoặc dán toàn văn. Nếu có, nó hiện bên dưới khối tóm tắt.
+
+Bài nào có Tóm tắt hoặc file PDF sẽ tự hiện theo bố cục trang tạp chí khoa học.
