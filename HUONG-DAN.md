@@ -86,4 +86,7 @@ Vào **Giao diện → Widget** để thêm banner, video, fanpage… vào 2 vù
 3. **Từ khóa:** gõ vào ô **Thẻ** ở cột phải, mỗi từ khóa cách nhau dấu phẩy.
 4. Nội dung chính trong ô soạn bài có thể để trống hoặc dán toàn văn. Nếu có, nó hiện bên dưới khối tóm tắt.
 
-Bài nào có Tóm tắt hoặc file PDF sẽ tự hiện theo bố cục trang tạp chí khoa học.
+Mọi bài trong chuyên mục **Nghiên cứu - Trao đổi** (kể cả bài cũ) đều tự hiện theo bố cục trang tạp chí khoa học:
+- Nếu bài **có file PDF** tải lên: khung bên phải hiện file đó.
+- Nếu bài **chưa có file PDF**: theme tự dàn nội dung bài thành trang tài liệu khổ A4 trong khung bên phải. Nút **Tải PDF** mở hộp thoại in; người đọc chọn **Lưu dưới dạng PDF** để lưu file.
+- Nếu ô Tóm tắt để trống, theme lấy đoạn "Tóm tắt: ..." trong bài, hoặc vài câu đầu bài.

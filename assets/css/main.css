@@ -424,5 +424,6 @@ body{background:var(--paper)}
 }
 @media (max-width:760px){
   .paper-main{padding:20px}
-  .paper-pdf{display:none}
+  .paper-pdf:not(.is-doc){display:none}
 }
+.paper-pdf.is-doc{background:#525659}

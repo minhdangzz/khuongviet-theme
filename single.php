@@ -41,12 +41,15 @@ while ( have_posts() ) :
 					</figure>
 				<?php endif; ?>
 
+				<?php // Bài nghiên cứu chưa có file PDF: nội dung đã nằm trong khung tài liệu ở trên ?>
+				<?php if ( ! $kv_research || '' !== kv_research()['pdf'] ) : ?>
 				<div class="entry">
 					<?php
 					the_content();
 					wp_link_pages( array( 'before' => '<nav class="nav-links">', 'after' => '</nav>' ) );
 					?>
 				</div>
+				<?php endif; ?>
 
 				<div class="share">
 					<span><?php esc_html_e( 'Chia sẻ:', 'khuongviet' ); ?></span>

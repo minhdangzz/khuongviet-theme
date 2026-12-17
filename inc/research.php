@@ -25,10 +25,49 @@ function kv_research( $post_id = null ) {
 	);
 }
 
+/** Bài thuộc chuyên mục Nghiên cứu - Trao đổi (hoặc chuyên mục con của nó) */
+function kv_in_research_cat( $post_id = null ) {
+	$root = get_category_by_slug( 'nghien-cuu-trao-doi' );
+	if ( ! $root ) { return false; }
+	foreach ( (array) get_the_category( $post_id ) as $c ) {
+		if ( (int) $c->term_id === (int) $root->term_id || cat_is_ancestor_of( $root, $c ) ) { return true; }
+	}
+	return false;
+}
+
 /** Bài có dùng bố cục nghiên cứu không */
 function kv_is_research( $post_id = null ) {
 	$r = kv_research( $post_id );
-	return '' !== $r['abstract'] || '' !== $r['pdf'];
+	return '' !== $r['abstract'] || '' !== $r['pdf'] || kv_in_research_cat( $post_id );
+}
+
+/** Văn bản thuần của bài, giữ xuống dòng giữa các đoạn */
+function kv_plain_text( $post_id = null ) {
+	$html = (string) get_post_field( 'post_content', $post_id ? $post_id : get_the_ID() );
+	$html = preg_replace( '#</(p|div|h[1-6]|li|figure|blockquote)>|<br\s*/?>#i', "\n\n", $html );
+	$text = html_entity_decode( wp_strip_all_tags( strip_shortcodes( $html ) ), ENT_QUOTES, 'UTF-8' );
+	return trim( preg_replace( "/\n\s*\n+/", "\n\n", $text ) );
+}
+
+/**
+ * Tóm tắt hiển thị: ô Tóm tắt; nếu trống thì lấy đoạn "Tóm tắt: ..." trong nội dung;
+ * nếu vẫn không có thì lấy đoạn trích hoặc vài câu đầu bài.
+ */
+function kv_research_abstract( $post_id = null ) {
+	$post_id = $post_id ? $post_id : get_the_ID();
+	$r       = kv_research( $post_id );
+	if ( '' !== $r['abstract'] ) { return $r['abstract']; }
+	$text = kv_plain_text( $post_id );
+	if ( preg_match( '/T[óo]m\s*t[ắa]t\s*[:：]?\s*(.+?)(?=\n\s*\n|T[ừu]\s*kh[óo]a|Abstract|Keywords|$)/isu', $text, $m ) && mb_strlen( trim( $m[1] ) ) > 40 ) {
+		return wp_trim_words( trim( $m[1] ), 140, '…' );
+	}
+	if ( has_excerpt( $post_id ) ) { return trim( get_the_excerpt( $post_id ) ); }
+	return wp_trim_words( $text, 70, '…' );
+}
+
+/** Đường dẫn trang tài liệu (dạng PDF) dựng từ nội dung bài */
+function kv_doc_url( $post_id = null, $args = array() ) {
+	return add_query_arg( array_merge( array( 'kv_doc' => 1 ), $args ), get_permalink( $post_id ? $post_id : get_the_ID() ) );
 }
 
 /* ---------------- Khung nhập trong trang soạn bài ---------------- */
@@ -141,18 +180,23 @@ function kv_research_block() {
 		echo '</div></div>';
 	}
 
-	if ( $r['abstract'] ) {
-		echo '<div class="paper-abstract"><h2>' . esc_html__( 'Tóm tắt', 'khuongviet' ) . '</h2>' . wpautop( esc_html( $r['abstract'] ) ) . '</div>'; // phpcs:ignore
+	$abs = kv_research_abstract();
+	if ( $abs ) {
+		echo '<div class="paper-abstract"><h2>' . esc_html__( 'Tóm tắt', 'khuongviet' ) . '</h2>' . wpautop( esc_html( $abs ) ) . '</div>'; // phpcs:ignore
 	}
 
 	echo '</div><aside class="paper-side">';
+	$icon = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>';
 	if ( $r['pdf'] ) {
-		echo '<div class="paper-pdf">'
-			. '<iframe src="' . esc_url( $r['pdf'] ) . '#toolbar=0&amp;navpanes=0&amp;view=FitH" title="' . esc_attr( get_the_title() ) . '" loading="lazy"></iframe></div>';
-		echo '<div class="paper-btns"><a class="btn-pdf" href="' . esc_url( $r['pdf'] ) . '" target="_blank" rel="noopener">'
-			. '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>'
-			. esc_html__( 'Đọc toàn văn', 'khuongviet' ) . '</a>'
+		// File PDF do ban biên tập tải lên
+		echo '<div class="paper-pdf"><iframe src="' . esc_url( $r['pdf'] ) . '#toolbar=0&amp;navpanes=0&amp;view=FitH" title="' . esc_attr( get_the_title() ) . '" loading="lazy"></iframe></div>';
+		echo '<div class="paper-btns"><a class="btn-pdf" href="' . esc_url( $r['pdf'] ) . '" target="_blank" rel="noopener">' . $icon . esc_html__( 'Đọc toàn văn', 'khuongviet' ) . '</a>'
 			. '<a class="btn-dl" href="' . esc_url( $r['pdf'] ) . '" download>' . esc_html__( 'Tải về', 'khuongviet' ) . '</a></div>';
+	} else {
+		// Chưa có file PDF: dựng tài liệu khổ A4 từ chính nội dung bài
+		echo '<div class="paper-pdf is-doc"><iframe src="' . esc_url( kv_doc_url( null, array( 'embed' => 1 ) ) ) . '" title="' . esc_attr( get_the_title() ) . '" loading="lazy"></iframe></div>';
+		echo '<div class="paper-btns"><a class="btn-pdf" href="' . esc_url( kv_doc_url() ) . '" target="_blank" rel="noopener">' . $icon . esc_html__( 'Đọc toàn văn', 'khuongviet' ) . '</a>'
+			. '<a class="btn-dl" href="' . esc_url( kv_doc_url( null, array( 'print' => 1 ) ) ) . '" target="_blank" rel="noopener">' . esc_html__( 'Tải PDF', 'khuongviet' ) . '</a></div>';
 	}
 	echo '<div class="paper-date"><span>' . esc_html__( 'Đã xuất bản', 'khuongviet' ) . '</span>' . kv_date() . '</div>'; // phpcs:ignore
 	echo '</aside></section>';
@@ -172,7 +216,17 @@ add_action( 'wp_head', function () {
 	}
 	if ( $r['doi'] ) { echo '<meta name="citation_doi" content="' . esc_attr( $r['doi'] ) . "\">\n"; }
 	if ( $r['pdf'] ) { echo '<meta name="citation_pdf_url" content="' . esc_url( $r['pdf'] ) . "\">\n"; }
-	if ( $r['abstract'] ) { echo '<meta name="citation_abstract" content="' . esc_attr( $r['abstract'] ) . "\">\n"; }
+	$abs = kv_research_abstract( $id );
+	if ( $abs ) { echo '<meta name="citation_abstract" content="' . esc_attr( $abs ) . "\">\n"; }
 	$tags = get_the_tags( $id );
 	if ( $tags ) { echo '<meta name="citation_keywords" content="' . esc_attr( implode( '; ', wp_list_pluck( $tags, 'name' ) ) ) . "\">\n"; }
+} );
+
+/* ---------------- Trang tài liệu (dạng PDF) ---------------- */
+
+add_action( 'template_redirect', function () {
+	if ( empty( $_GET['kv_doc'] ) || ! is_singular( 'post' ) ) { return; } // phpcs:ignore
+	if ( post_password_required() ) { wp_safe_redirect( get_permalink() ); exit; }
+	require KV_DIR . '/inc/research-doc.php';
+	exit;
 } );
